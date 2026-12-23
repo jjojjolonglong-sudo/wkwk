@@ -104,6 +104,7 @@ input,select,textarea{display:block;width:100%;font:inherit;font-weight:400;bord
 .mt{margin-top:4px;font-size:14px}
 .sr{margin-top:8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .pd{font-size:12px;font-weight:700}
+.sr .mv{margin-left:auto}
 
 /* 메인: 화살표 선택 + 영수증 */
 /* 메인: 내용 상자 전체를 노란색으로, 영수증 내용은 가운데 */
@@ -160,19 +161,26 @@ textarea{resize:vertical;line-height:1.5}
 .cptb th{text-align:left;font-size:12px;color:var(--mute);padding:6px 8px;border-bottom:1.5px solid var(--ink);cursor:pointer;white-space:nowrap;user-select:none}
 .cptb td{padding:7px 8px;border-bottom:1px dashed var(--dash);vertical-align:top;word-break:break-word}
 .cptb td.num{white-space:nowrap;font-size:13px}
-.cptb tr.cprow td:nth-child(3),.cptb tr.cprow td:nth-child(4){white-space:nowrap;overflow:hidden;text-overflow:ellipsis}   /* 작품·파일명은 한 줄을 넘으면 …으로 */
+.cptb td.cut{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}   /* 작품·파일명은 한 줄을 넘으면 …으로 */
 .cptb.nopv .cprow{cursor:default}.cptb.nopv .cprow:hover td{background:none}
 .cprow{cursor:pointer}.cprow:hover td{background:#F1F5F8}.cprow.open td{background:var(--slip)}
 .cptb tr.pv>td{padding:0;border-bottom:1.5px solid var(--ink)}
 .pvbox{position:relative;height:150px;overflow:hidden;padding:8px 10px;background:#fff;font-size:14px;line-height:1.6;white-space:pre-wrap;word-break:break-word}
 .pvbox.mute{color:var(--mute);font-size:13px}
 .pvbox .lk{color:var(--mute)}
-.cptb td.rfc{padding:4px 2px 4px 0;text-align:right;white-space:nowrap}.rf svg{display:block;width:15px;height:15px}
+.cptb td.rfc{padding:4px 2px 4px 0;text-align:right;white-space:nowrap}.cptb td.rnc{padding:2px 6px}.rnc input:focus-visible{outline-width:2px;outline-offset:-2px}.rnc input{margin:0;padding:3px 6px;font-size:14px;line-height:20px}
+.rf svg{display:block;width:15px;height:15px}
 .full{padding:4px 2px 0;font-size:15px;line-height:1.8;white-space:pre-wrap;word-break:break-word}.full.mute{color:var(--mute);font-size:13px}.full .lk{color:var(--mute)}
 .rdh{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.btn.rf{border:0;--bgc:transparent;padding:0;width:26px;height:24px;display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;line-height:1;color:var(--mute)}   /* 원고 아이콘 버튼: 모두 같은 크기·가운데 정렬 */.btn.rf:hover:not(:disabled){--bgc:#E3EBF1;color:var(--ink)}.rf[disabled]{opacity:.5;cursor:wait}
 .cpun{margin-top:22px;padding-top:12px;border-top:1.5px dashed var(--dash)}
 .cpf{display:flex;align-items:center;gap:6px;font-weight:400;font-size:14px;margin:4px 0}
 .cpf input{display:inline-block;width:auto;margin:0}
+/* 휴대폰 폭: 단계 버튼과 추가 버튼이 한 줄에, 원고 표는 생성일을 빼고 파일명을 넓게 */
+@media (max-width:560px){
+  .stick .bar .seg .chip{font-size:13px;padding:5px 7px}.wide{display:none}
+  .stick .bar .btn.pri{font-size:13px;padding:5px 9px}
+  .cptb td,.cptb th{padding-left:5px;padding-right:5px}.cptb td.num{font-size:12px}
+}
 </style>
 </head>
 <body>
@@ -218,6 +226,7 @@ textarea{resize:vertical;line-height:1.5}
     </div>
   </div>
   <label>제목<input id="w-name" maxlength="100"></label>
+  <div id="w-stg"><label>단계</label><div class="seg" style="margin-top:3px"><button class="chip" type="button" data-stg="1">아이디어</button><button class="chip" type="button" data-stg="0">미계약</button></div></div>
   <label>필명<input id="w-pen" maxlength="60"></label>
   <label>로그라인<textarea id="w-log" rows="3" maxlength="500" placeholder="한두 문장으로 작품 소개"></textarea></label>
   <div class="two">
@@ -288,7 +297,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const fmtW=n=>n==null?'-':'₩'+Number(n).toLocaleString('ko-KR');
 const fmtN=n=>n==null?'-':Number(n).toLocaleString('ko-KR');
 const TYPES=['초고','퇴고','투고','계약','교정','출간'];
-const STC={'초고':'#0E9EC2','퇴고':'#7A4FD6','투고':'#E6338A','계약':'#E8632B','교정':'#2E9E4F','출간':'#1B1B2F','미시작':'#8a94a0'};
+const STC={'아이디어':'#C98A00','초고':'#0E9EC2','퇴고':'#7A4FD6','투고':'#E6338A','계약':'#E8632B','교정':'#2E9E4F','출간':'#1B1B2F','미시작':'#8a94a0'};
 const stamp=st=>`<span class="stamp${st==='출간'?' pub':''}" style="--sc:${STC[st]||'#8a94a0'}">${esc(st)}</span>`;
 
 let toastT;
@@ -304,7 +313,7 @@ const S={works:[],ev:[],inc:[],cp:[],tab:'main',sel:'all',iv:'month',ws:'pre',ui
 const evOf=id=>S.ev.filter(e=>e.work_id===id);
 const ekey=e=>(e.end_date||e.start_date||(e.created_at||'').slice(0,10))+'|'+(e.created_at||'');
 const sortEv=a=>[...a].sort((x,y)=>ekey(x)<ekey(y)?1:-1);          // 최근 것이 앞
-const status=w=>{const e=sortEv(evOf(w.id))[0];return e?e.type:'미시작'};   // 상태 = 가장 최근 이벤트의 종류
+const status=w=>{const e=sortEv(evOf(w.id))[0];return e?e.type:w.idea?'아이디어':'미시작'};   // 상태 = 가장 최근 이벤트의 종류
 const isPub=w=>evOf(w.id).some(e=>e.type==='출간');
 const pubDate=w=>evOf(w.id).filter(e=>e.type==='출간'&&e.start_date).map(e=>e.start_date).sort()[0]||'';
 const wname=id=>(S.works.find(w=>w.id===id)||{}).name||'(삭제된 작품)';
@@ -317,11 +326,10 @@ const hasLog=()=>S.works.some(w=>'logline' in w);   // 로그라인 칸(SQL)이 
 
 /* 매월 1일 자동 집계: 그 달 1일 기준으로 이미 출간된 작품마다 이번 달 기록(빈 칸)을 만들어 둬요.
    기록이 있는 작품은 마지막 기록 다음 달부터 이번 달까지 빠진 달을 채우고, 기록이 하나도 없으면 이번 달만 만들어요. */
-let autoDone=false;
+let autoDone='';   // 확인을 마친 달(YYYY-MM)
 const nextM=m=>{let [y,mo]=m.split('-').map(Number);mo++;if(mo>12){mo=1;y++}return y+'-'+String(mo).padStart(2,'0')};
 async function autoMonthly(){
-  if(autoDone)return false;autoDone=true;
-  const ym=todayKST().slice(0,7),add=[];
+  const ym=todayKST().slice(0,7),add=[];if(autoDone===ym)return false;autoDone=ym;
   for(const w of S.works){
     const pd=pubDate(w);if(!pd)continue;
     const first=pd.slice(8,10)==='01'?pd.slice(0,7):nextM(pd.slice(0,7));   // 출간일 이후 처음 맞는 1일
@@ -346,9 +354,14 @@ async function loadAll(){
   const er=a.error||b.error||c.error||d.error;
   if(er){fail(er);return}
   S.works=a.data;S.ev=b.data;S.inc=c.data;S.cp=d.data||[];
-  if(!autoDone&&await autoMonthly()){const r=await sb.from('wkwk_income').select('*');if(!r.error)S.inc=r.data}
+  if(await autoMonthly()){const r=await sb.from('wkwk_income').select('*');if(!r.error)S.inc=r.data}
   render();
 }
+
+/* 앱을 켜 둔 채 달이 바뀌어도: 창으로 돌아올 때와 10분마다 달을 확인해서 새 달 기록을 만들어요 */
+function monthCheck(){if(S.uid&&autoDone&&autoDone!==todayKST().slice(0,7)&&!PNL&&!busy)loadAll()}
+addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')monthCheck()});
+setInterval(monthCheck,600000);
 
 /* ---------- 화면 ---------- */
 function vMain(){   // 메인: 상자 전체가 노란 영수증, 가운데에 총 합계만
@@ -363,15 +376,15 @@ function card(w){
     <div class="cv">${Media.img(w.cover,'onerror="this.remove()"')}</div>
     <div class="ci"><div class="nm">${esc(w.name)}</div><div class="pn">${esc(w.penname||'필명 없음')}</div>
     <div class="mt num">${vol} / ${fmtW(w.price)}</div>
-    <div class="sr">${stamp(st)}${pd?`<span class="pd num">출간 ${pd}</span>`:''}</div></div></article>`;
+    <div class="sr">${stamp(st)}${pd?`<span class="pd num">출간 ${pd}</span>`:''}${evOf(w.id).length?'':`<button class="btn sm mv" type="button" data-mv="${w.id}">${w.idea?'미계약으로':'아이디어로'}</button>`}</div></div></article>`;
 }
-const grpOf=w=>{const t=status(w);return t==='출간'?'pub':(t==='계약'||t==='교정')?'con':'pre'};   // 미계약: 초고·퇴고·투고·이벤트 없음
-const SUBS=[['pre','미계약'],['con','계약'],['pub','출간']];
+const grpOf=w=>{const t=status(w);return t==='출간'?'pub':(t==='계약'||t==='교정')?'con':t==='아이디어'?'idea':'pre'};   // 아이디어: idea 표시가 있고 이벤트 없음 / 미계약: 초고·퇴고·투고·이벤트 없음
+const SUBS=[['idea','아이디어'],['pre','미계약'],['con','계약'],['pub','출간']];
 function vWorks(){
-  const cnt={pre:0,con:0,pub:0};S.works.forEach(w=>cnt[grpOf(w)]++);
+  const cnt={idea:0,pre:0,con:0,pub:0};S.works.forEach(w=>cnt[grpOf(w)]++);
   const list=S.works.filter(w=>grpOf(w)===S.ws);
   return `<div class="stick"><div class="bar l"><div class="seg">${SUBS.map(([k,n])=>`<button class="chip" data-ws="${k}" aria-pressed="${S.ws===k}">${n} ${cnt[k]}</button>`).join('')}</div>
-    <button class="btn pri" data-act="addwork">+ 작품 추가</button></div></div>
+    <button class="btn pri" data-act="addwork">+ <span class="wide">작품 </span>추가</button></div></div>
     <div class="list">${list.length?list.map(card).join(''):'<p class="empty" style="grid-column:1/-1">이 단계의 작품이 없어요.</p>'}</div>`;
 }
 /* ---------- 원고 탭: tdtd 폴더의 .md 파일을 읽어서 작품에 연결해 보여줘요 ----------
@@ -379,7 +392,7 @@ function vWorks(){
    tdtd와 같은 사이트라서 tdtd가 기억해 둔 저장 폴더를 그대로 빌려 써요(PC Chrome/Edge). */
 if(!window.kstDate)window.kstDate=d=>{const t=d==null?Date.now():new Date(d).getTime();return isNaN(t)?'':new Date(t+32400000).toISOString().slice(0,10)};
 const TAG=/^<!--wk:([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})(?: c=(\S+?))?-->/i;
-const CP={sort:'mod',dir:-1,open:null,files:null,un:[],state:'idle',dirName:'',sel:new Set(),msg:'',cache:new Map()};
+const CP={sort:'mod',dir:-1,open:null,files:null,un:[],state:'idle',dirName:'',sel:new Set(),msg:'',cache:new Map(),rn:null,rv:''};   // rn: 이름을 고치는 중인 원고, rv: 입력 중인 이름
 function tdHandle(){return new Promise(res=>{let q;try{q=indexedDB.open('TdtdAppDB',1)}catch(e){return res(null)}
   q.onupgradeneeded=()=>{try{q.transaction.abort()}catch(e){}};   // tdtd가 만든 적 없으면 새로 만들지 않고 없는 걸로 처리
   q.onerror=()=>res(null);q.onblocked=()=>res(null);
@@ -466,6 +479,8 @@ function sortCp(){
   return [...S.cp].sort((a,b)=>{const x=val(a),y=val(b);return (x<y?-1:x>y?1:0)*d||(a.id<b.id?-1:1)});
 }
 const REICON='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 8a5.5 5.5 0 1 1-1.6-3.9"/><path d="M12.5 1.8v2.8H9.7"/></svg>';
+const ic=d=>'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'+d+'</svg>';
+const PENICON=ic('<path d="M2.5 13.5l.7-3L10.6 3.1l2.3 2.3-7.4 7.4z"/><path d="M9.2 4.5l2.3 2.3"/>'),OKICON=ic('<path d="M3 8.5l3.3 3.3L13 4.8"/>'),NOICON=ic('<path d="M4 4l8 8M12 4l-8 8"/>');
 const FULLICON='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6V2.5H6M10 2.5h3.5V6M13.5 10v3.5H10M6 13.5H2.5V10"/></svg>';
 /* 전체 보기: 목록 대신 상자 안에 원고 전체를 보여줘요. '‹ 목록'으로 돌아가면 보던 목록 위치 그대로 */
 function vFull(){
@@ -481,9 +496,10 @@ async function fullAfter(){
     box=$('fullbox');if(box&&CP.full===r.id)box.replaceChildren(node.cloneNode(true))}
   catch(e){box=$('fullbox');if(box){box.classList.add('mute');box.textContent='파일을 읽지 못했어요: '+e.message}}
 }
+const NARROW=matchMedia('(max-width:560px)');NARROW.addEventListener('change',()=>{if(S.tab==='copy'&&!PNL)render()});
 function vCopy(){
   if(CP.full)return vFull();
-  const rows=sortCp(),st=CP.state,ar=k=>CP.sort===k?(CP.dir<0?' ▼':' ▲'):'',canOpen=typeof window.showDirectoryPicker==='function';
+  const rows=sortCp(),st=CP.state,ar=k=>CP.sort===k?(CP.dir<0?' ▼':' ▲'):'',canOpen=typeof window.showDirectoryPicker==='function',nw=NARROW.matches;
   const bar=`<div class="stick"><div class="bar l"><b>원고 ${rows.length}개</b>
     ${canOpen?'<button class="btn sm rf" data-cp="rescan" title="폴더 전체 다시 읽기">'+REICON+'</button>':''}
     <span class="hint" style="margin:0">${st==='ok'?'폴더: '+esc(CP.dirName):''}</span></div></div>`;
@@ -494,10 +510,10 @@ function vCopy(){
   const body=rows.map(r=>{
     const nm=(r.copy||'(이름 없음)').replace(/\.md$/i,''),open=CP.open===r.id;
     const gone=CP.state==='ok'&&(!r.file_uid||!CP.files.has(r.file_uid.toLowerCase()));
-    return `<tr class="cprow${open?' open':''}"${canOpen?` data-cp="row" data-id="${esc(r.id)}"`:''}><td class="num">${esc(r.date||'-')}</td><td class="num" title="${esc(r.modified_at||'')}">${esc(kstDate(r.modified_at)||'-')}</td><td title="${esc(wname(r.work_id))}">${esc(wname(r.work_id))}</td><td title="${esc(nm)}">${esc(nm)}${gone?' <span class="hint">(파일 없음)</span>':''}</td>${canOpen?`<td class="rfc"><button class="btn sm rf" data-cp="full" data-id="${esc(r.id)}" title="전체 보기">${FULLICON}</button><button class="btn sm rf" data-cp="rf" data-id="${esc(r.id)}" title="이 원고만 다시 읽기">${REICON}</button></td>`:''}</tr>`
-      +(open?`<tr class="pv"><td colspan="${canOpen?5:4}">`+'<div class="pvbox" id="pvbox">불러오는 중…</div></td></tr>':'');
+    return `<tr class="cprow${open?' open':''}"${canOpen?` data-cp="row" data-id="${esc(r.id)}"`:''}>${nw?'':`<td class="num">${esc(r.date||'-')}</td>`}${nw&&CP.rn===r.id?'':`<td class="num" title="${esc(r.modified_at||'')}">${esc(kstDate(r.modified_at)||'-')}</td><td class="cut" title="${esc(wname(r.work_id))}">${esc(wname(r.work_id))}</td>`}${CP.rn===r.id?`<td class="rnc"${nw?' colspan="3"':''}><input id="cp-rn" data-cp="rnin" value="${esc(CP.rv)}" maxlength="120" aria-label="새 파일명" autocomplete="off" spellcheck="false"></td><td class="rfc"><button class="btn sm rf" data-cp="rnok" title="이름 저장 (Enter)">${OKICON}</button><button class="btn sm rf" data-cp="rnno" title="취소 (Esc)">${NOICON}</button></td></tr>`:`<td class="cut" title="${esc(nm)}">${esc(nm)}${gone?' <span class="hint">(파일 없음)</span>':''}</td>${canOpen?`<td class="rfc"><button class="btn sm rf" data-cp="rn" data-id="${esc(r.id)}" title="파일명 수정">${PENICON}</button><button class="btn sm rf" data-cp="full" data-id="${esc(r.id)}" title="전체 보기">${FULLICON}</button><button class="btn sm rf" data-cp="rf" data-id="${esc(r.id)}" title="이 원고만 다시 읽기">${REICON}</button></td>`:''}</tr>`}`
+      +(open?`<tr class="pv"><td colspan="${(canOpen?5:4)-(nw?1:0)}">`+'<div class="pvbox" id="pvbox">불러오는 중…</div></td></tr>':'');
   }).join('');
-  const table=rows.length?`<table class="cptb${canOpen?'':' nopv'}"><colgroup><col style="width:92px"><col style="width:92px"><col style="width:22%"><col>${canOpen?'<col style="width:68px">':''}</colgroup><thead><tr><th data-cp="sort" data-k="c">생성일${ar('c')}</th><th data-cp="sort" data-k="mod">수정일${ar('mod')}</th><th data-cp="sort" data-k="work">작품${ar('work')}</th><th data-cp="sort" data-k="name">파일명${ar('name')}</th>${canOpen?'<th title="원고별 다시 읽기"></th>':''}</tr></thead><tbody>${body}</tbody></table>`
+  const table=rows.length?`<table class="cptb${canOpen?'':' nopv'}"><colgroup>${nw?'':'<col style="width:92px">'}<col style="width:${nw?84:92}px"><col style="width:22%"><col>${canOpen?'<col style="width:92px">':''}</colgroup><thead><tr>${nw?'':`<th data-cp="sort" data-k="c">생성일${ar('c')}</th>`}<th data-cp="sort" data-k="mod">수정일${ar('mod')}</th><th data-cp="sort" data-k="work">작품${ar('work')}</th><th data-cp="sort" data-k="name">파일명${ar('name')}</th>${canOpen?'<th title="원고별 다시 읽기"></th>':''}</tr></thead><tbody>${body}</tbody></table>`
     :'<p class="empty">아직 연결된 원고가 없어요.</p>';
   let un='';
   if(st==='ok'&&CP.un.length){
@@ -535,6 +551,62 @@ async function cpRefresh(btn){
   }catch(e){toast('다시 읽지 못했어요: '+(e.message||e))}
   finally{if(S.tab==='copy')render()}
 }
+/* 파일명 수정: 새 이름으로 똑같이 저장 → 내용이 같은지 확인 → 옛 파일 삭제. 본문과 수정일은 그대로예요.
+   tdtd가 파일 이름으로 기억하는 것(저장 지문·글자수 기록·마지막 파일·임시 저장)도 새 이름으로 옮겨요 */
+const fnSafe=s=>s.replace(/\.md$/i,'').replace(/[\\/:*?"<>|\x00-\x1f]/g,'').trim().replace(/[. ]+$/,'');
+const sameBuf=(a,b)=>{const x=new Uint8Array(a),y=new Uint8Array(b);return x.length===y.length&&x.every((v,i)=>v===y[i])};
+function rnStart(id){
+  const r=S.cp.find(x=>x.id===id);if(!r)return;
+  if(CP.state==='perm')return copyScan(true);
+  if(CP.state!=='ok')return toast('폴더를 읽은 뒤에 이름을 바꿀 수 있어요');
+  if(!r.file_uid||!CP.files.has(r.file_uid.toLowerCase()))return toast('폴더에서 이 파일을 찾을 수 없어요');
+  CP.rn=id;CP.rv=(r.copy||'').replace(/\.md$/i,'');render();const i=$('cp-rn');i.focus();i.select();
+}
+const rnStop=()=>{CP.rn=null;CP.rv='';if(S.tab==='copy')render()};
+let rnBusy=false;
+async function rnSave(){
+  if(rnBusy)return;
+  const r=S.cp.find(x=>x.id===CP.rn),f=r&&CP.files&&CP.files.get((r.file_uid||'').toLowerCase());if(!f)return rnStop();
+  const oldF=f.name,old=oldF.replace(/\.md$/i,''),n=fnSafe(CP.rv),newF=n+'.md';
+  if(!n)return toast('파일명을 입력해 주세요');
+  if(newF===oldF)return rnStop();
+  rnBusy=true;let made=false;
+  try{
+    for await(const k of CP.h.keys())if(k.normalize('NFC').toLowerCase()===newF.normalize('NFC').toLowerCase()){toast(k===oldF?'대소문자만 바꾸는 건 안 돼요. 다른 이름으로 바꿔 주세요':'이미 같은 이름의 파일이 있어요');return}
+    const buf=await (await f.fh.getFile()).arrayBuffer();
+    const {data:st,error:se}=await sb.from('tdtd_stamp').select('hash').eq('file',old).maybeSingle();if(se)throw se;
+    if(st){const h=[...new Uint8Array(await crypto.subtle.digest('SHA-256',buf))].map(x=>x.toString(16).padStart(2,'0')).join('');
+      if(h!==st.hash&&!confirm('이 기기의 파일이 TDTD에서 마지막으로 저장한 판과 달라요. 드라이브 동기화가 아직 안 끝났을 수 있어요.\n그래도 이름을 바꿀까요?'))return}
+    if(localStorage.getItem('tdtd_last_file')===oldF&&!confirm('TDTD에서 마지막으로 열었던 원고예요. TDTD에 지금 열려 있으면 먼저 닫아 주세요.\n(열어 둔 채 바꾸면 옛 이름의 파일이 다시 생길 수 있어요)\n\n이름을 바꿀까요?'))return;
+    const nh=await CP.h.getFileHandle(newF,{create:true});made=true;
+    const wr=await nh.createWritable();await wr.write(buf);await wr.close();
+    const nf=await nh.getFile();
+    if(!sameBuf(await nf.arrayBuffer(),buf))throw new Error('새 파일 확인에 실패했어요');
+    if(!sameBuf(await (await f.fh.getFile()).arrayBuffer(),buf))throw new Error('그새 원고가 저장됐어요. 다시 시도해 주세요');
+    await CP.h.removeEntry(oldF);made=false;   // 여기부터는 새 이름이 원본
+    f.name=newF;f.fh=nh;f.mod=nf.lastModified;f.size=nf.size;
+    const left=[];
+    const patch={copy:newF,file_mtime:nf.lastModified};   // 화면의 수정일(modified_at)은 원래대로 둬요
+    const u=await sb.from('wkwk_copy').update(patch).eq('id',r.id);if(u.error)left.push('목록');Object.assign(r,patch);
+    if(st){await sb.from('tdtd_stamp').delete().eq('file',n);const q=await sb.from('tdtd_stamp').update({file:n}).eq('file',old);if(q.error)left.push('저장 기록')}
+    try{
+      const mv=o=>{if(!o||!o[old])return false;o[n]=o[old];delete o[old];return true};
+      const lc=JSON.parse(localStorage.getItem('tdtd_counts')||'null');if(mv(lc))localStorage.setItem('tdtd_counts',JSON.stringify(lc));
+      if(localStorage.getItem('tdtd_last_file')===oldF)localStorage.setItem('tdtd_last_file',newF);
+      const df=JSON.parse(localStorage.getItem('tdtd_draft')||'null');if(df&&df.name===old){df.name=n;localStorage.setItem('tdtd_draft',JSON.stringify(df))}
+      let ch=null;try{ch=await CP.h.getFileHandle('daily_counts.json')}catch(e){}
+      if(ch){const o=JSON.parse(await (await ch.getFile()).text());if(mv(o)){const w=await ch.createWritable();await w.write(JSON.stringify(o,null,1));await w.close()}}
+    }catch(e){left.push('글자수 기록')}
+    CP.rn=null;CP.rv='';
+    toast(left.length?`이름은 바꿨는데 ${left.join('·')}은 옮기지 못했어요`:'파일명을 바꿨어요');
+  }catch(e){
+    if(made)try{await CP.h.removeEntry(newF)}catch(x){}   // 실패하면 새로 만든 것만 지우고 원본은 그대로
+    toast('이름을 바꾸지 못했어요: '+(e.message||e));
+  }finally{rnBusy=false;if(S.tab==='copy')render()}
+}
+$('view').addEventListener('input',e=>{if(e.target.id==='cp-rn')CP.rv=e.target.value});
+$('view').addEventListener('keydown',e=>{if(e.target.id!=='cp-rn'||e.isComposing)return;
+  if(e.key==='Enter'){e.preventDefault();rnSave()}else if(e.key==='Escape'){e.preventDefault();rnStop()}});
 async function cpLink(){
   const wid=$('cp-work')&&$('cp-work').value,items=[...CP.sel].map(i=>CP.un[i]).filter(Boolean);
   if(!wid||!items.length)return toast('작품과 파일을 골라 주세요');
@@ -568,6 +640,9 @@ $('view').addEventListener('click',e=>{
   else if(a==='sort'){const k=b.dataset.k;if(CP.sort===k)CP.dir=-CP.dir;else{CP.sort=k;CP.dir=(k==='c'||k==='mod')?-1:1}CP.open=null;render()}
   else if(a==='rescan'||a==='perm')copyScan(true);
   else if(a==='rf')cpRefresh(b);
+  else if(a==='rn')rnStart(b.dataset.id);
+  else if(a==='rnok')rnSave();
+  else if(a==='rnno')rnStop();
   else if(a==='full'){CP.listTop=$('scr').scrollTop;CP.full=b.dataset.id;render();$('scr').scrollTop=0}
   else if(a==='back'){CP.full=null;render();$('scr').scrollTop=CP.listTop||0}
   else if(a==='chk'){const i=+b.dataset.i;b.checked?CP.sel.add(i):CP.sel.delete(i)}
@@ -632,9 +707,10 @@ function render(){
 const flip=(set,k)=>set.has(k)?set.delete(k):set.add(k);
 document.querySelector('.tabs').addEventListener('click',e=>{const t=e.target.closest('.tab');if(t){if(PNL&&!closePanel())return;S.tab=t.dataset.tab;render();$('scr').scrollTop=0;if(S.tab==='copy'&&typeof window.showDirectoryPicker==='function')copyScan(false)}});
 $('view').addEventListener('click',e=>{
-  const t=e.target.closest('[data-nav],[data-ws],[data-iv],[data-tg],[data-work],[data-inc],[data-act]');if(!t)return;
+  const t=e.target.closest('[data-mv],[data-nav],[data-ws],[data-iv],[data-tg],[data-work],[data-inc],[data-act]');if(!t)return;
   const d=t.dataset;
-  if(d.ws){S.ws=d.ws;render();$('scr').scrollTop=0}
+  if(d.mv)moveIdea(d.mv);
+  else if(d.ws){S.ws=d.ws;render();$('scr').scrollTop=0}
   else if(d.iv){S.iv=d.iv;render();$('scr').scrollTop=0}
   else if(d.tg){const k=d.tg.slice(0,1),v=d.tg.slice(2);
     if(k==='y')flip(S.oy,v);else if(k==='m')flip(S.om,v);else S.ow=S.ow===v?null:v;   // 작품별은 한 줄만 펴져요
@@ -648,9 +724,19 @@ $('view').addEventListener('keydown',e=>{
 });
 $('view').addEventListener('dblclick',e=>{const t=e.target.closest('[data-inc]');if(t)openInc(t.dataset.inc)});   // 집계: 더블클릭으로 바로 수정
 
+/* 카드에서 바로 아이디어 ↔ 미계약 옮기기 (이벤트가 없는 작품만) */
+async function moveIdea(id){
+  const w=S.works.find(x=>x.id===id);if(!w)return;const v=!w.idea;
+  const {error}=await sb.from('wkwk_work').update({idea:v}).eq('id',id);
+  if(fail(error))return;
+  w.idea=v;render();toast(`'${w.name}' → ${v?'아이디어':'미계약'}`);
+}
+
 /* ---------- 작품 대화상자 ---------- */
 let cur={id:null,cover:null,pend:null,clear:false,eid:null};
 let busy=false;
+function setStg(v){cur.idea=v;$('w-stg').querySelectorAll('.chip').forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.stg==='1')===v)))}
+$('w-stg').addEventListener('click',e=>{const b=e.target.closest('[data-stg]');if(b)setStg(b.dataset.stg==='1')});
 function setBusy(on,msg){
   busy=on;
   $('wd').querySelectorAll('button').forEach(b=>b.disabled=on);
@@ -690,6 +776,7 @@ function openWork(id){
   $('w-vol').value=w&&w.vol!=null?+w.vol:'';$('w-price').value=w&&w.price!=null?w.price:'';
   const st=w?lastStar(w.id):null,rs=w?incOf(w.id):[];
   $('w-star').value=st==null?'-':fmtN(st);$('w-inc').value=w?fmtW(rs.reduce((a,x)=>a+(x.income||0),0)):'-';
+  setStg(w?!!w.idea:S.ws==='idea');   // 새 작품은 보고 있던 단계로(아이디어 탭이면 아이디어)
   $('w-file').value='';
   setCv();resetEv();renderEv();wdMode(true);
   openPanel('wd');
@@ -720,7 +807,7 @@ $('w-save').onclick=async()=>{
   try{
     let cover=cur.clear?null:cur.cover;
     if(cur.pend){cover=await Media.upload(cur.pend);cur.pend.close();cur.pend=null}   // 해시 16자 반환
-    const row={name,penname:$('w-pen').value.trim()||null,vol,price,cover};if(hasLog())row.logline=$('w-log').value.trim()||null;
+    const row={name,penname:$('w-pen').value.trim()||null,vol,price,cover,idea:cur.idea};if(hasLog())row.logline=$('w-log').value.trim()||null;
     if(cur.id){
       const {error}=await sb.from('wkwk_work').update(row).eq('id',cur.id);
       if(fail(error))return;
@@ -746,6 +833,7 @@ const evDates=e=>e.start_date&&e.end_date?`${e.start_date} ~ ${e.end_date}`:e.st
 function renderEv(){
   const w=S.works.find(x=>x.id===cur.id);
   $('w-ev').hidden=!w;
+  $('w-stg').hidden=!!w&&evOf(w.id).length>0;   // 이벤트가 있으면 단계는 이벤트로 정해져요
   $('w-del').hidden=!w||isPub(w);
   $('w-pubnote').hidden=!w||!isPub(w);
   if(!w)return;
@@ -771,6 +859,7 @@ $('e-save').onclick=async()=>{
   const r=cur.eid?await sb.from('wkwk_event').update(row).eq('id',cur.eid)
                  :await sb.from('wkwk_event').insert({...row,work_id:cur.id,user_id:S.uid});
   if(fail(r.error))return;
+  if(cur.idea){const {error}=await sb.from('wkwk_work').update({idea:false}).eq('id',cur.id);if(!error)setStg(false)}   // 이벤트가 생기면 아이디어 단계는 끝
   resetEv();await loadAll();renderEv();
 };
 
